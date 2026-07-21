@@ -1,0 +1,19 @@
+Traceback (most recent call last):
+  File "/tmp/baseline-eval-20260720a/XPUTimer/config.py", line 48, in <module>
+    main()
+  File "/tmp/baseline-eval-20260720a/XPUTimer/config.py", line 43, in main
+    obj = module.BuildRender(args)
+          ^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/tmp/baseline-eval-20260720a/XPUTimer/config_subparsers/__init__.py", line 111, in __init__
+    check_git_modifications()
+  File "/tmp/baseline-eval-20260720a/XPUTimer/config_subparsers/__init__.py", line 32, in check_git_modifications
+    result = subprocess.run(["git", "diff", "--quiet"], stderr=subprocess.PIPE)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/conda/lib/python3.12/subprocess.py", line 548, in run
+    with Popen(*popenargs, **kwargs) as process:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/conda/lib/python3.12/subprocess.py", line 1026, in __init__
+    self._execute_child(args, executable, preexec_fn, close_fds,
+  File "/opt/conda/lib/python3.12/subprocess.py", line 1955, in _execute_child
+    raise child_exception_type(errno_num, err_msg, err_filename)
+FileNotFoundError: [Errno 2] No such file or directory: 'git'

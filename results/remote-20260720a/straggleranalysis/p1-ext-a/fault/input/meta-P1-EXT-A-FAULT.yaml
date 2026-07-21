@@ -1,0 +1,8 @@
+trial_name: P1-EXT-A-FAULT
+run_id: 0
+dp_size: 2
+dsp_size: 1
+pp_size: 1
+tp_size: 1
+vpp_size: 1
+world_size: 2

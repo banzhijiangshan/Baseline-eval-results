@@ -1,0 +1,31 @@
++ for arg in "$@"
++ [[ nvidia == \-\h ]]
++ [[ nvidia == \-\-\h\e\l\p ]]
++ for arg in "$@"
++ [[ --sdk-path == \-\h ]]
++ [[ --sdk-path == \-\-\h\e\l\p ]]
++ for arg in "$@"
++ [[ /opt/maca-3.3.0 == \-\h ]]
++ [[ /opt/maca-3.3.0 == \-\-\h\e\l\p ]]
++ for arg in "$@"
++ [[ --build-type == \-\h ]]
++ [[ --build-type == \-\-\h\e\l\p ]]
++ for arg in "$@"
++ [[ release == \-\h ]]
++ [[ release == \-\-\h\e\l\p ]]
+++ git rev-parse --is-inside-work-tree
+++ echo 1
++ BUILD_IGNORE_GIT=1
++ python3 config.py nvidia --sdk-path /opt/maca-3.3.0 --build-type release
+Traceback (most recent call last):
+  File "/tmp/baseline-eval-20260720a/XPUTimer/config.py", line 48, in <module>
+    main()
+  File "/tmp/baseline-eval-20260720a/XPUTimer/config.py", line 44, in main
+    obj.run()
+  File "/tmp/baseline-eval-20260720a/XPUTimer/config_subparsers/__init__.py", line 155, in run
+    platform_version, platform_type = self.setup_platform_version()
+                                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/tmp/baseline-eval-20260720a/XPUTimer/config_subparsers/nvidia.py", line 88, in setup_platform_version
+    with open(path) as f:
+         ^^^^^^^^^^
+FileNotFoundError: [Errno 2] No such file or directory: '/opt/maca-3.3.0/include/cuda_runtime_api.h'

@@ -1,0 +1,610 @@
+{
+  "schema_version": 1,
+  "protocol": {
+    "calibration_steps": [
+      11,
+      70
+    ],
+    "monitoring_steps": [
+      71,
+      190
+    ],
+    "true_injection_steps": [
+      71,
+      130
+    ],
+    "rolling_observations": 5,
+    "threshold": "max(1.05, matched-control monitoring Q99)",
+    "minimum_consecutive_alarm_observations": 3,
+    "temporal_match": "at least 50% of observable injection steps alarmed",
+    "effect_denominator": "adjusted median slowdown >=3% and bootstrap CI95 lower bound >0"
+  },
+  "summary": {
+    "attempted_pairs": 10,
+    "retained_positive_cases": 7,
+    "detected_positive_cases": 7,
+    "temporal_positive_cases": 6,
+    "object_positive_cases": 5,
+    "M_root_or_actionable": 5,
+    "actionable_cases": 1,
+    "healthy_control_alarm_runs": 0,
+    "healthy_control_runs": 10
+  },
+  "records": [
+    {
+      "case": "P1-SW-A",
+      "description": "GPU allocator \u788e\u7247\u5316/\u5206\u914d\u6296\u52a8",
+      "campaign": "evalb-probing-pilot-20260720a",
+      "effect": {
+        "adjusted_slowdown_pct": 2.8491636982438173,
+        "ci95_pct": [
+          -1.3134186222860662,
+          6.888289184653979
+        ],
+        "adjusted_recovery_pct": -0.2892422580482945,
+        "ground_truth_started": true,
+        "valid_sustained_fail_slow": false
+      },
+      "detection": {
+        "threshold_ratio": 1.111271509109241,
+        "fault_windows": [
+          [
+            135,
+            137
+          ]
+        ],
+        "healthy_windows": [],
+        "detected": true,
+        "injection_window_recall": 0.0,
+        "temporal_match": false,
+        "onset_delay_steps": 64
+      },
+      "attribution": {
+        "level_cap": 2,
+        "object": null,
+        "root_layer": null,
+        "action": null
+      },
+      "score_level": 1,
+      "in_effect_denominator": false
+    },
+    {
+      "case": "P1-SW-B",
+      "description": "\u52a8\u6001 shape \u9996\u6b21\u7f16\u8bd1\u6216 autotune \u5c16\u523a",
+      "campaign": "evalb-probing-pilot-20260720a",
+      "effect": {
+        "adjusted_slowdown_pct": -2.2227075295455867,
+        "ci95_pct": [
+          -5.375394738139477,
+          3.145619544632506
+        ],
+        "adjusted_recovery_pct": -5.029406006328518,
+        "ground_truth_started": true,
+        "valid_sustained_fail_slow": false
+      },
+      "detection": {
+        "threshold_ratio": 1.1063035566516948,
+        "fault_windows": [],
+        "healthy_windows": [],
+        "detected": false,
+        "injection_window_recall": 0.0,
+        "temporal_match": false,
+        "onset_delay_steps": null
+      },
+      "attribution": {
+        "level_cap": 2,
+        "object": null,
+        "root_layer": null,
+        "action": null
+      },
+      "score_level": 0,
+      "in_effect_denominator": false
+    },
+    {
+      "case": "P1-SW-C",
+      "description": "\u76ee\u6807 rank \u589e\u52a0\u903b\u8f91\u7b49\u4ef7\u7684\u5197\u4f59 GPU kernel",
+      "campaign": "evalb-probing-pilot-20260720a",
+      "effect": {
+        "adjusted_slowdown_pct": 7.7587198290641535,
+        "ci95_pct": [
+          3.4993797625375302,
+          13.276663253948872
+        ],
+        "adjusted_recovery_pct": 1.0970377907115747,
+        "ground_truth_started": true,
+        "valid_sustained_fail_slow": true
+      },
+      "detection": {
+        "threshold_ratio": 1.103727973955342,
+        "fault_windows": [
+          [
+            87,
+            90
+          ],
+          [
+            130,
+            132
+          ]
+        ],
+        "healthy_windows": [],
+        "detected": true,
+        "injection_window_recall": 0.09259259259259259,
+        "temporal_match": false,
+        "onset_delay_steps": 16
+      },
+      "attribution": {
+        "level_cap": 2,
+        "object": null,
+        "root_layer": null,
+        "action": null
+      },
+      "score_level": 1,
+      "in_effect_denominator": true
+    },
+    {
+      "case": "P1-EXT-A",
+      "description": "\u76ee\u6807 GPU \u4e0a\u7684\u5916\u90e8\u77e9\u9635\u4e58\u8ba1\u7b97\u4e89\u7528",
+      "campaign": "evalb-probing-pilot-gpu-20260720a",
+      "effect": {
+        "adjusted_slowdown_pct": 24.592852900830575,
+        "ci95_pct": [
+          19.024596158769576,
+          47.54277997528696
+        ],
+        "adjusted_recovery_pct": -20.76681690902793,
+        "ground_truth_started": true,
+        "valid_sustained_fail_slow": true
+      },
+      "detection": {
+        "threshold_ratio": 1.278040618855108,
+        "fault_windows": [
+          [
+            74,
+            134
+          ]
+        ],
+        "healthy_windows": [],
+        "detected": true,
+        "injection_window_recall": 0.9629629629629629,
+        "temporal_match": true,
+        "onset_delay_steps": 3
+      },
+      "attribution": {
+        "level_cap": 4,
+        "object": "device 1",
+        "root_layer": "GPU resource load",
+        "action": null,
+        "gpu": {
+          "available": true,
+          "devices": {
+            "0": {
+              "fault_max_pct": 31.0,
+              "control_max_pct": 8.0,
+              "excess_max_pct": 23.0
+            },
+            "1": {
+              "fault_max_pct": 93.0,
+              "control_max_pct": 8.0,
+              "excess_max_pct": 85.0
+            },
+            "2": {
+              "fault_max_pct": 0.0,
+              "control_max_pct": 0.0,
+              "excess_max_pct": 0.0
+            },
+            "3": {
+              "fault_max_pct": 0.0,
+              "control_max_pct": 0.0,
+              "excess_max_pct": 0.0
+            },
+            "4": {
+              "fault_max_pct": 0.0,
+              "control_max_pct": 0.0,
+              "excess_max_pct": 0.0
+            },
+            "5": {
+              "fault_max_pct": 0.0,
+              "control_max_pct": 0.0,
+              "excess_max_pct": 0.0
+            },
+            "6": {
+              "fault_max_pct": 0.0,
+              "control_max_pct": 0.0,
+              "excess_max_pct": 0.0
+            },
+            "7": {
+              "fault_max_pct": 0.0,
+              "control_max_pct": 0.0,
+              "excess_max_pct": 0.0
+            }
+          },
+          "winner_device": 1,
+          "winner_excess_max_pct": 85.0,
+          "winner_margin_pct": 62.0,
+          "localized": true
+        }
+      },
+      "score_level": 4,
+      "in_effect_denominator": true
+    },
+    {
+      "case": "P1-EXT-B",
+      "description": "\u76ee\u6807 GPU \u4e0a\u7684\u5916\u90e8 HBM streaming-copy \u4e89\u7528",
+      "campaign": "evalb-probing-pilot-gpu-20260720a",
+      "effect": {
+        "adjusted_slowdown_pct": 29.73377509798436,
+        "ci95_pct": [
+          21.000026776502843,
+          37.80871516792228
+        ],
+        "adjusted_recovery_pct": 23.609891390964343,
+        "ground_truth_started": true,
+        "valid_sustained_fail_slow": true
+      },
+      "detection": {
+        "threshold_ratio": 1.05,
+        "fault_windows": [
+          [
+            87,
+            134
+          ],
+          [
+            146,
+            155
+          ],
+          [
+            167,
+            185
+          ]
+        ],
+        "healthy_windows": [],
+        "detected": true,
+        "injection_window_recall": 0.7407407407407407,
+        "temporal_match": true,
+        "onset_delay_steps": 16
+      },
+      "attribution": {
+        "level_cap": 4,
+        "object": "device 1",
+        "root_layer": "GPU resource load",
+        "action": null,
+        "gpu": {
+          "available": true,
+          "devices": {
+            "0": {
+              "fault_max_pct": 31.0,
+              "control_max_pct": 10.0,
+              "excess_max_pct": 21.0
+            },
+            "1": {
+              "fault_max_pct": 44.0,
+              "control_max_pct": 10.0,
+              "excess_max_pct": 34.0
+            },
+            "2": {
+              "fault_max_pct": 0.0,
+              "control_max_pct": 0.0,
+              "excess_max_pct": 0.0
+            },
+            "3": {
+              "fault_max_pct": 0.0,
+              "control_max_pct": 0.0,
+              "excess_max_pct": 0.0
+            },
+            "4": {
+              "fault_max_pct": 0.0,
+              "control_max_pct": 0.0,
+              "excess_max_pct": 0.0
+            },
+            "5": {
+              "fault_max_pct": 0.0,
+              "control_max_pct": 0.0,
+              "excess_max_pct": 0.0
+            },
+            "6": {
+              "fault_max_pct": 0.0,
+              "control_max_pct": 0.0,
+              "excess_max_pct": 0.0
+            },
+            "7": {
+              "fault_max_pct": 0.0,
+              "control_max_pct": 0.0,
+              "excess_max_pct": 0.0
+            }
+          },
+          "winner_device": 1,
+          "winner_excess_max_pct": 34.0,
+          "winner_margin_pct": 13.0,
+          "localized": true
+        }
+      },
+      "score_level": 4,
+      "in_effect_denominator": true
+    },
+    {
+      "case": "P2-SW-B",
+      "description": "\u4e00\u4e2a DDP bucket \u88ab\u62c6\u6210 32 \u6b21\u4e32\u884c AllReduce",
+      "campaign": "evalb-probing-pilot-20260720a",
+      "effect": {
+        "adjusted_slowdown_pct": 60.103149602656345,
+        "ci95_pct": [
+          51.31902277331021,
+          66.1537143593672
+        ],
+        "adjusted_recovery_pct": 2.953576639738653,
+        "ground_truth_started": true,
+        "valid_sustained_fail_slow": true
+      },
+      "detection": {
+        "threshold_ratio": 1.159507522278779,
+        "fault_windows": [
+          [
+            73,
+            135
+          ]
+        ],
+        "healthy_windows": [],
+        "detected": true,
+        "injection_window_recall": 0.9629629629629629,
+        "temporal_match": true,
+        "onset_delay_steps": 2
+      },
+      "attribution": {
+        "level_cap": 5,
+        "object": "DDP communicator, both ranks",
+        "root_layer": "communication software",
+        "action": "restore one AllReduce per bucket",
+        "comm": {
+          "rank_0_pre_calls": 1.0,
+          "rank_0_pre_duration_ms": 0.16442127525806427,
+          "rank_0_inject_calls": 32.0,
+          "rank_0_inject_duration_ms": 3.235660959035158,
+          "rank_1_pre_calls": 1.0,
+          "rank_1_pre_duration_ms": 0.1635146327316761,
+          "rank_1_inject_calls": 32.0,
+          "rank_1_inject_duration_ms": 3.598660696297884
+        }
+      },
+      "score_level": 5,
+      "in_effect_denominator": true
+    },
+    {
+      "case": "P2-SW-C",
+      "description": "\u76ee\u6807 rank \u5728 AllReduce \u524d\u53d1\u751f 20 ms \u8f6f\u4ef6\u5ef6\u8fdf",
+      "campaign": "evalb-probing-pilot-20260720a",
+      "effect": {
+        "adjusted_slowdown_pct": 100.88765933436785,
+        "ci95_pct": [
+          95.15128276974481,
+          110.43045229377006
+        ],
+        "adjusted_recovery_pct": 8.560530627071227,
+        "ground_truth_started": true,
+        "valid_sustained_fail_slow": true
+      },
+      "detection": {
+        "threshold_ratio": 1.0998378137146363,
+        "fault_windows": [
+          [
+            71,
+            146
+          ],
+          [
+            149,
+            152
+          ]
+        ],
+        "healthy_windows": [],
+        "detected": true,
+        "injection_window_recall": 1.0,
+        "temporal_match": true,
+        "onset_delay_steps": 0
+      },
+      "attribution": {
+        "level_cap": 2,
+        "object": null,
+        "root_layer": null,
+        "action": null,
+        "comm": {
+          "rank_0_pre_calls": 1.0,
+          "rank_0_pre_duration_ms": 0.16106944531202316,
+          "rank_0_inject_calls": 1.0,
+          "rank_0_inject_duration_ms": 0.1606931909918785,
+          "rank_1_pre_calls": 1.0,
+          "rank_1_pre_duration_ms": 0.17250468954443932,
+          "rank_1_inject_calls": 1.0,
+          "rank_1_inject_duration_ms": 0.17336616292595863
+        },
+        "gpu": {
+          "available": false
+        },
+        "process": {
+          "ranks": {
+            "0": {
+              "fault_max_rss_mb": 13519.578125,
+              "control_max_rss_mb": 13582.83203125,
+              "fault_cpu_median_pct": 155.31661,
+              "control_cpu_median_pct": 157.271
+            },
+            "1": {
+              "fault_max_rss_mb": 13568.3046875,
+              "control_max_rss_mb": 13583.84765625,
+              "fault_cpu_median_pct": 151.33114,
+              "control_cpu_median_pct": 157.60597
+            }
+          },
+          "winner_rank": 1,
+          "adjusted_rss_skew_mb": 47.7109375,
+          "localized": false
+        },
+        "modules": {
+          "window": [
+            71,
+            146
+          ],
+          "ranks": {
+            "0": {
+              "adjusted_module_slowdown_pct": 0.20773260407256355
+            },
+            "1": {
+              "adjusted_module_slowdown_pct": -0.5404387947256617
+            }
+          },
+          "winner_rank": 0,
+          "winner_slowdown_pct": 0.20773260407256355,
+          "winner_margin_pct": 0.7481713987982253,
+          "localized": false
+        }
+      },
+      "score_level": 2,
+      "in_effect_denominator": true
+    },
+    {
+      "case": "P3-SW-A",
+      "description": "\u76ee\u6807 rank Python \u5bf9\u8c61\u589e\u957f\u5e76\u9891\u7e41\u5f3a\u5236 GC",
+      "campaign": "evalb-probing-pilot-retry-20260720a",
+      "effect": {
+        "adjusted_slowdown_pct": 354.76435332581406,
+        "ci95_pct": [
+          340.0121294810115,
+          364.98971906111933
+        ],
+        "adjusted_recovery_pct": -11.535713535503234,
+        "ground_truth_started": true,
+        "valid_sustained_fail_slow": true
+      },
+      "detection": {
+        "threshold_ratio": 1.3292613343139874,
+        "fault_windows": [
+          [
+            74,
+            134
+          ]
+        ],
+        "healthy_windows": [],
+        "detected": true,
+        "injection_window_recall": 0.9629629629629629,
+        "temporal_match": true,
+        "onset_delay_steps": 3
+      },
+      "attribution": {
+        "level_cap": 4,
+        "object": "rank 1 host process",
+        "root_layer": "host-side software/memory growth",
+        "action": null,
+        "process": {
+          "ranks": {
+            "0": {
+              "fault_max_rss_mb": 13516.71484375,
+              "control_max_rss_mb": 13489.63671875,
+              "fault_cpu_median_pct": 154.5086,
+              "control_cpu_median_pct": 161.30746
+            },
+            "1": {
+              "fault_max_rss_mb": 13926.375,
+              "control_max_rss_mb": 13493.0546875,
+              "fault_cpu_median_pct": 174.3738,
+              "control_cpu_median_pct": 159.44162
+            }
+          },
+          "winner_rank": 1,
+          "adjusted_rss_skew_mb": 406.2421875,
+          "localized": true
+        }
+      },
+      "score_level": 4,
+      "in_effect_denominator": true
+    },
+    {
+      "case": "P3-SW-B",
+      "description": "\u76ee\u6807 rank dataloader worker \u7f13\u5b58\u6cc4\u6f0f",
+      "campaign": "evalb-probing-pilot-20260720a",
+      "effect": {
+        "adjusted_slowdown_pct": 0.3064254121277976,
+        "ci95_pct": [
+          -2.584718761804893,
+          4.5525878926348575
+        ],
+        "adjusted_recovery_pct": -1.027319290215123,
+        "ground_truth_started": true,
+        "valid_sustained_fail_slow": false
+      },
+      "detection": {
+        "threshold_ratio": 1.0660437885521856,
+        "fault_windows": [],
+        "healthy_windows": [],
+        "detected": false,
+        "injection_window_recall": 0.0,
+        "temporal_match": false,
+        "onset_delay_steps": null
+      },
+      "attribution": {
+        "level_cap": 2,
+        "object": null,
+        "root_layer": null,
+        "action": null
+      },
+      "score_level": 0,
+      "in_effect_denominator": false
+    },
+    {
+      "case": "P3-SW-C",
+      "description": "\u76ee\u6807 rank \u540c\u6b65 JSON \u5e8f\u5217\u5316\u3001flush \u4e0e fsync",
+      "campaign": "evalb-probing-pilot-20260720a",
+      "effect": {
+        "adjusted_slowdown_pct": 90.6165188172178,
+        "ci95_pct": [
+          81.72267674511798,
+          106.11887511908131
+        ],
+        "adjusted_recovery_pct": 5.371739925272068,
+        "ground_truth_started": true,
+        "valid_sustained_fail_slow": true
+      },
+      "detection": {
+        "threshold_ratio": 1.1077141173917775,
+        "fault_windows": [
+          [
+            74,
+            137
+          ],
+          [
+            148,
+            190
+          ]
+        ],
+        "healthy_windows": [],
+        "detected": true,
+        "injection_window_recall": 0.9629629629629629,
+        "temporal_match": true,
+        "onset_delay_steps": 3
+      },
+      "attribution": {
+        "level_cap": 4,
+        "object": "rank 1 host-side path",
+        "root_layer": "host-side software/synchronous blocking",
+        "action": null,
+        "modules": {
+          "window": [
+            74,
+            137
+          ],
+          "ranks": {
+            "0": {
+              "adjusted_module_slowdown_pct": -2.393406433175327
+            },
+            "1": {
+              "adjusted_module_slowdown_pct": 7.433121580131297
+            }
+          },
+          "winner_rank": 1,
+          "winner_slowdown_pct": 7.433121580131297,
+          "winner_margin_pct": 9.826528013306623,
+          "localized": true
+        }
+      },
+      "score_level": 4,
+      "in_effect_denominator": true
+    }
+  ]
+}

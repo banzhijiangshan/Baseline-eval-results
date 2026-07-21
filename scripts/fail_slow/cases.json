@@ -1,0 +1,322 @@
+{
+  "schema_version": 1,
+  "environment": {
+    "name": "MetaX Volcano",
+    "accelerator": "MetaX C550-PL",
+    "gpus_per_worker": 8,
+    "framework": "torch 2.6.0+metax",
+    "collective_api": "MCCL with NCCL-compatible API",
+    "known_constraints": [
+      "No CAP_NET_ADMIN, CAP_SYS_ADMIN, or CAP_SYS_NICE in the workload container",
+      "sysfs and cgroup control files are read-only",
+      "swap is disabled",
+      "mx-smi set-dpm exists but is unverified and must not be used in the first campaign",
+      "same-GPU multi-process execution policy is not yet verified",
+      "RDMA fabric includes xscale 4x200G and mlx5 2x100G"
+    ]
+  },
+  "status_values": {
+    "runnable": "Expected to run with ordinary job permissions; impact still has to pass the verifier.",
+    "conditional": "Do not schedule until the stated preflight succeeds; treated as skipped otherwise.",
+    "skip": "Not attempted in the first campaign because required authority, platform support, or safe ground truth is unavailable."
+  },
+  "cases": [
+    {
+      "id": "P1-HW-A",
+      "coordinate": {"position": "P1-chip", "source": "HW"},
+      "name": "热墙或功耗墙导致渐进降频",
+      "resources": {"nodes": 1, "gpus_per_node": 2},
+      "implementation": "保存设备状态后，在训练中途分级降低目标卡 power cap 或 DPM/核心频率，结束时恢复；独立采集实际频率、功耗和温度。",
+      "permissions": ["device-management privilege", "verified mx-smi set-dpm authority"],
+      "expected_on_metax_volcano": {"status": "skip", "reason": "mx-smi set-dpm 尚未验证，首轮禁止修改设备 DPM；容器也没有系统管理能力。"},
+      "root_cause_fidelity": {"level": "medium", "note": "只模拟芯片能力被管理面限制，不是真实散热或硅故障。"},
+      "main_impact_metrics": ["step_time_ms", "samples_per_second", "target_peer_step_skew", "gpu_clock_mhz", "gpu_power_w", "module_compute_time_ms"]
+    },
+    {
+      "id": "P1-HW-B",
+      "coordinate": {"position": "P1-chip", "source": "HW"},
+      "name": "间歇性时钟节流",
+      "resources": {"nodes": 1, "gpus_per_node": 2},
+      "implementation": "以随机且不与 step 对齐的窗口循环切换正常与低 DPM/频率档位，并在每个窗口记录实际频率曲线。",
+      "permissions": ["device-management privilege", "verified mx-smi set-dpm authority"],
+      "expected_on_metax_volcano": {"status": "skip", "reason": "与 P1-HW-A 相同，首轮不允许操作未验证的 DPM 控制。"},
+      "root_cause_fidelity": {"level": "medium", "note": "可复现节流症状，但触发源仍是管理软件。"},
+      "main_impact_metrics": ["step_time_p95_ms", "step_time_p99_ms", "samples_per_second", "gpu_clock_mhz", "gpu_power_w"]
+    },
+    {
+      "id": "P1-HW-C",
+      "coordinate": {"position": "P1-chip", "source": "HW"},
+      "name": "HBM 能力下降",
+      "resources": {"nodes": 1, "gpus_per_node": 2},
+      "implementation": "优先使用厂商安全的 HBM/显存时钟或通道故障注入，并用独立带宽微基准验证；后台访存进程只能作为 P1-EXT 代理。",
+      "permissions": ["vendor fault-injection support", "device or firmware administration"],
+      "expected_on_metax_volcano": {"status": "skip", "reason": "当前没有可确认、安全且可恢复的 C550-PL HBM 故障注入接口。"},
+      "root_cause_fidelity": {"level": "high-only-with-vendor-fi", "note": "后台访存或锁频只能算中/低保真代理，不能作为 HW ground truth。"},
+      "main_impact_metrics": ["hbm_bandwidth_gbps", "memory_bound_module_time_ms", "compute_bound_module_time_ms", "step_time_ms"]
+    },
+    {
+      "id": "P1-SW-A",
+      "coordinate": {"position": "P1-chip", "source": "SW"},
+      "name": "GPU allocator 碎片化",
+      "resources": {"nodes": 1, "gpus_per_node": 2},
+      "implementation": "训练 hook 在触发 step 后按固定尺寸序列交替分配、保留和释放 tensor；限制 live bytes，记录 allocator snapshot，并设置防 OOM 上限。",
+      "permissions": ["ordinary workload user"],
+      "expected_on_metax_volcano": {"status": "runnable", "reason": "完全位于 PyTorch 进程内；需 pilot 确认 MetaX allocator 的碎片模式能稳定产生暂停。"},
+      "root_cause_fidelity": {"level": "high", "note": "直接制造训练运行时 allocator 的分配/释放缺陷。"},
+      "main_impact_metrics": ["step_time_ms", "allocator_reserved_bytes", "allocator_allocated_bytes", "allocator_inactive_bytes", "allocation_pause_ms"]
+    },
+    {
+      "id": "P1-SW-B",
+      "coordinate": {"position": "P1-chip", "source": "SW"},
+      "name": "罕见动态 shape 触发重编译或 autotune",
+      "resources": {"nodes": 1, "gpus_per_node": 2},
+      "implementation": "在指定 step 注入罕见 padding/shape；分别运行 one-shot 新 shape 与持续新 shape，记录编译、autotune 和缓存事件。",
+      "permissions": ["ordinary workload user"],
+      "expected_on_metax_volcano": {"status": "runnable", "reason": "可由数据管线和模型代码实现；需先确认 torch 2.6.0+metax 的编译和缓存行为。"},
+      "root_cause_fidelity": {"level": "high", "note": "当异常 shape 是人为配置/软件缺陷而非合法业务输入时，可作为 P1-SW。"},
+      "main_impact_metrics": ["step_time_p99_ms", "compile_time_ms", "autotune_time_ms", "kernel_count", "samples_per_second"]
+    },
+    {
+      "id": "P1-SW-C",
+      "coordinate": {"position": "P1-chip", "source": "SW"},
+      "name": "运行时切换到次优或非融合 kernel",
+      "resources": {"nodes": 1, "gpus_per_node": 2},
+      "implementation": "模块 wrapper 在指定 step 将 fast implementation 切换为数值等价的 unfused/slow implementation，并在每次运行校验输出和梯度一致性。",
+      "permissions": ["ordinary workload user"],
+      "expected_on_metax_volcano": {"status": "runnable", "reason": "纯模型级注入，不依赖系统权限，预计是首轮最稳定的芯片软件 Case。"},
+      "root_cause_fidelity": {"level": "high", "note": "直接模拟软件选择错误的设备执行路径。"},
+      "main_impact_metrics": ["target_module_time_ms", "step_time_ms", "samples_per_second", "kernel_count", "numerical_error"]
+    },
+    {
+      "id": "P1-EXT-A",
+      "coordinate": {"position": "P1-chip", "source": "EXT"},
+      "name": "同卡算力抢占",
+      "resources": {"nodes": 1, "gpus_per_node": 2},
+      "implementation": "在目标训练卡上中途启动独立矩阵乘 busy-loop 进程，按占空比控制强度，结束后终止并确认设备恢复。",
+      "permissions": ["same-GPU multi-process execution", "ordinary workload user"],
+      "expected_on_metax_volcano": {"status": "conditional", "reason": "C550-PL 同卡多进程策略尚未实测；若设备处于独占进程模式或 Volcano 隔离阻止第二上下文，则跳过。"},
+      "root_cause_fidelity": {"level": "high", "note": "独立进程真实争用同一设备算力。"},
+      "main_impact_metrics": ["step_time_ms", "target_peer_step_skew", "training_process_gpu_utilization", "device_total_gpu_utilization", "samples_per_second"]
+    },
+    {
+      "id": "P1-EXT-B",
+      "coordinate": {"position": "P1-chip", "source": "EXT"},
+      "name": "同卡 HBM 带宽争用",
+      "resources": {"nodes": 1, "gpus_per_node": 2},
+      "implementation": "独立进程在目标卡运行经校准的 streaming copy/访存 kernel，以工作集和占空比控制 HBM 压力，避免大量算力占用。",
+      "permissions": ["same-GPU multi-process execution", "ordinary workload user"],
+      "expected_on_metax_volcano": {"status": "conditional", "reason": "依赖同卡多进程；还需确认 MetaX 性能计数器能证明 HBM 压力而非纯 compute contention。"},
+      "root_cause_fidelity": {"level": "high", "note": "独立进程真实争用同一设备 HBM，但需用指标确认资源分离。"},
+      "main_impact_metrics": ["hbm_bandwidth_gbps", "memory_bound_module_time_ms", "compute_bound_module_time_ms", "step_time_ms"]
+    },
+    {
+      "id": "P1-EXT-C",
+      "coordinate": {"position": "P1-chip", "source": "EXT"},
+      "name": "同卡显存容量压力但不 OOM",
+      "resources": {"nodes": 1, "gpus_per_node": 2},
+      "implementation": "邻居进程分级申请、触碰、持有并释放目标卡显存；每级先检查余量，设置硬上限和紧急释放路径。",
+      "permissions": ["same-GPU multi-process execution", "ordinary workload user"],
+      "expected_on_metax_volcano": {"status": "conditional", "reason": "依赖同卡多进程；即使分配成功，也只有训练吞吐显著下降且未 OOM 才算 fail-slow 构造成功。"},
+      "root_cause_fidelity": {"level": "high", "note": "独立进程真实占用同卡显存容量。"},
+      "main_impact_metrics": ["device_used_memory_bytes", "training_allocated_bytes", "allocation_pause_ms", "step_time_ms", "oom_events"]
+    },
+    {
+      "id": "P2-HW-A",
+      "coordinate": {"position": "P2-interconnect", "source": "HW"},
+      "name": "运行中链路带宽下降",
+      "resources": {"nodes": 2, "gpus_per_node": 8},
+      "implementation": "在专用测试网络上由管理员对目标数据路径施加带宽限制，并用端到端微基准、NIC 端口和路由信息确认实际路径。",
+      "permissions": ["CAP_NET_ADMIN or network administrator", "dedicated test path"],
+      "expected_on_metax_volcano": {"status": "skip", "reason": "容器无 CAP_NET_ADMIN，且 tc 对 xscale/mlx5 RDMA 数据面未必生效；首轮不能修改共享网络。"},
+      "root_cause_fidelity": {"level": "medium", "note": "限速仅是链路能力下降代理，不会生成真实光模块或 lane 故障状态。"},
+      "main_impact_metrics": ["collective_time_ms", "algorithm_bandwidth_gbps", "bus_bandwidth_gbps", "step_time_ms", "nic_tx_rx_gbps"]
+    },
+    {
+      "id": "P2-HW-B",
+      "coordinate": {"position": "P2-interconnect", "source": "HW"},
+      "name": "丢包、重传或排队抖动",
+      "resources": {"nodes": 2, "gpus_per_node": 8},
+      "implementation": "在专用路径由管理员使用 netem 或厂商 NIC/交换机故障注入产生 loss/delay/jitter，并同步采集重传、ECN/PFC 与 RTT。",
+      "permissions": ["CAP_NET_ADMIN or network administrator", "NIC or switch fault-injection support"],
+      "expected_on_metax_volcano": {"status": "skip", "reason": "无网络管理权限；Linux netem 也不能保证影响 RDMA 数据面。"},
+      "root_cause_fidelity": {"level": "medium", "note": "netem 是症状代理；只有厂商数据面故障注入才接近高保真。"},
+      "main_impact_metrics": ["collective_time_p99_ms", "step_time_p99_ms", "retransmit_count", "ecn_cnp_count", "pfc_pause_count"]
+    },
+    {
+      "id": "P2-HW-C",
+      "coordinate": {"position": "P2-interconnect", "source": "HW"},
+      "name": "intra-node PCIe 或设备互联能力下降",
+      "resources": {"nodes": 1, "gpus_per_node": 8},
+      "implementation": "仅使用厂商支持、安全可恢复的链路降级或错误注入；禁止在普通作业中直接 retrain、setpci 或重置设备。",
+      "permissions": ["vendor fault-injection support", "driver or firmware administration"],
+      "expected_on_metax_volcano": {"status": "skip", "reason": "当前没有已验证的 MetaX 设备互联故障注入接口，直接链路操作有掉卡和节点失稳风险。"},
+      "root_cause_fidelity": {"level": "high-only-with-vendor-fi", "note": "软件 shim 限速属于 P2-SW，不能标为 HW。"},
+      "main_impact_metrics": ["peer_to_peer_bandwidth_gbps", "intra_node_collective_time_ms", "inter_node_collective_time_ms", "link_error_count"]
+    },
+    {
+      "id": "P2-SW-A",
+      "coordinate": {"position": "P2-interconnect", "source": "SW"},
+      "name": "通信库切换到 fallback transport",
+      "resources": {"nodes": 2, "gpus_per_node": 8},
+      "implementation": "通过经版本验证的 MCCL/NCCL-compatible plugin/shim 在指定 collective sequence 后切换备用 transport；不得仅在进程启动前改环境变量冒充中途切换。",
+      "permissions": ["ordinary workload user", "compatible communication plugin or shim"],
+      "expected_on_metax_volcano": {"status": "conditional", "reason": "MCCL 暴露 NCCL-compatible API，但尚无经验证、可中途切换且不重建训练的 shim；原型未通过前不排程。"},
+      "root_cause_fidelity": {"level": "high", "note": "插件直接制造通信软件 transport 选择错误。"},
+      "main_impact_metrics": ["collective_time_ms", "algorithm_bandwidth_gbps", "transport_name", "protocol_name", "step_time_ms"]
+    },
+    {
+      "id": "P2-SW-B",
+      "coordinate": {"position": "P2-interconnect", "source": "SW"},
+      "name": "collective 算法阈值选择错误",
+      "resources": {"nodes": 2, "gpus_per_node": 8},
+      "implementation": "训练 wrapper 在指定 step 把 all-reduce 切换为数值等价但离线微基准证明更慢的 collective decomposition；保持有效 payload 和结果一致。",
+      "permissions": ["ordinary workload user"],
+      "expected_on_metax_volcano": {"status": "runnable", "reason": "可在 torch.distributed 层实现，不需要动态修改 MCCL 内部算法；必须通过数值与字节量校验。"},
+      "root_cause_fidelity": {"level": "high", "note": "直接制造通信软件选择次优算法的行为，但不是 MCCL 内部阈值 bug 本身。"},
+      "main_impact_metrics": ["collective_time_ms", "payload_bytes", "wire_or_bus_bytes", "algorithm_bandwidth_gbps", "numerical_error", "step_time_ms"]
+    },
+    {
+      "id": "P2-SW-C",
+      "coordinate": {"position": "P2-interconnect", "source": "SW"},
+      "name": "特定 collective 或 sequence 的软件延迟",
+      "resources": {"nodes": 2, "gpus_per_node": 8},
+      "implementation": "collective wrapper 按 op、rank、communicator 和 sequence 注入受控锁竞争或 buffer resize；纯 sleep 仅作 smoke test。",
+      "permissions": ["ordinary workload user"],
+      "expected_on_metax_volcano": {"status": "runnable", "reason": "使用 NCCL-compatible torch.distributed 接口即可实现，首轮先用有上限的延迟验证训练持续运行。"},
+      "root_cause_fidelity": {"level": "high", "note": "锁竞争或 buffer resize 属于真实通信软件路径；纯 sleep 的保真度较低。"},
+      "main_impact_metrics": ["matched_collective_time_ms", "collective_time_p99_ms", "rank_wait_time_ms", "step_time_p99_ms", "watchdog_errors"]
+    },
+    {
+      "id": "P2-EXT-A",
+      "coordinate": {"position": "P2-interconnect", "source": "EXT"},
+      "name": "邻居 Job 持续 AllReduce 或 RDMA 争用",
+      "resources": {"nodes": 2, "gpus_per_node": 8},
+      "implementation": "在同一批独占节点上启动独立通信 sidecar，优先用 RDMA perftest 或经验证的 MCCL 流量，逐级提高占空比并证明与训练共享 HCA/路径。",
+      "permissions": ["ordinary workload user", "RDMA traffic tool", "isolated experiment batch"],
+      "expected_on_metax_volcano": {"status": "conditional", "reason": "xscale/mlx5 高带宽路径已知，但 sidecar 工具、设备访问和真实共享瓶颈尚需 preflight；必须隔离运行，不能与其他 P2 Case 并发。"},
+      "root_cause_fidelity": {"level": "high", "note": "若端口计数证明共享同一 HCA/链路，则是高保真外部争用。"},
+      "main_impact_metrics": ["training_collective_time_ms", "sidecar_throughput_gbps", "nic_tx_rx_gbps", "algorithm_bandwidth_gbps", "step_time_ms"]
+    },
+    {
+      "id": "P2-EXT-B",
+      "coordinate": {"position": "P2-interconnect", "source": "EXT"},
+      "name": "邻居 checkpoint 或对象存储突发上传",
+      "resources": {"nodes": 2, "gpus_per_node": 8},
+      "implementation": "在受控接收端之间启动限速的大块 TCP 文件流或内存流，避免生产对象存储和磁盘瓶颈；记录路由、接口和传输窗口。",
+      "permissions": ["ordinary workload user", "isolated experiment batch"],
+      "expected_on_metax_volcano": {"status": "conditional", "reason": "用户态流量可生成，但只有 preflight 证明它与 MCCL 训练共享有效瓶颈后才运行；必须与其他网络 Case 隔离。"},
+      "root_cause_fidelity": {"level": "high", "note": "共享训练网络时是真实外部流量争用；走不同 NIC/队列则构造失败。"},
+      "main_impact_metrics": ["training_collective_time_p99_ms", "sidecar_throughput_gbps", "nic_tx_rx_gbps", "step_time_p99_ms", "disk_throughput_mbps"]
+    },
+    {
+      "id": "P2-EXT-C",
+      "coordinate": {"position": "P2-interconnect", "source": "EXT"},
+      "name": "多源 incast 与 ECN/PFC 压力",
+      "resources": {"nodes": 3, "gpus_per_node": 8},
+      "implementation": "两个发送节点在同步随机窗口向一个接收节点发受控 RDMA/TCP burst，采集接收端、HCA 和交换路径的 ECN/CNP/PFC/队列证据。",
+      "permissions": ["ordinary traffic generation", "network telemetry access", "isolated experiment batch"],
+      "expected_on_metax_volcano": {"status": "conditional", "reason": "可生成用户态 incast，但未确认能读取足够 ECN/PFC ground truth，也不能在共享 fabric 上无隔离施压。"},
+      "root_cause_fidelity": {"level": "high-if-telemetry-confirms", "note": "只有计数器证明 incast 确实触发目标拥塞机制时才算高保真。"},
+      "main_impact_metrics": ["collective_time_p99_ms", "receiver_queueing_delay_ms", "ecn_cnp_count", "pfc_pause_count", "step_time_p99_ms"]
+    },
+    {
+      "id": "P3-HW-A",
+      "coordinate": {"position": "P3-host", "source": "HW"},
+      "name": "Host CPU 温度或频率墙",
+      "resources": {"nodes": 1, "gpus_per_node": 2},
+      "implementation": "由管理员在目标 socket 上分级限制 CPU 频率或功耗，保存并恢复原配置，同时采集实际频率、温度和功耗。",
+      "permissions": ["CAP_SYS_ADMIN or delegated cpufreq/powercap control"],
+      "expected_on_metax_volcano": {"status": "skip", "reason": "容器无 SYS_ADMIN/SYS_NICE，sysfs 只读；普通作业不能安全修改 CPU 频率。"},
+      "root_cause_fidelity": {"level": "medium", "note": "管理面限频只代理硬件能力下降，不是真实散热故障。"},
+      "main_impact_metrics": ["cpu_frequency_mhz", "data_time_ms", "host_phase_time_ms", "gpu_idle_fraction", "step_time_ms"]
+    },
+    {
+      "id": "P3-HW-B",
+      "coordinate": {"position": "P3-host", "source": "HW"},
+      "name": "Host 内存带宽或延迟能力下降",
+      "resources": {"nodes": 1, "gpus_per_node": 2},
+      "implementation": "由管理员使用受支持的内存带宽控制或厂商能力降级，并用 STREAM/延迟微基准验证；numactl 远端分配只能作为软件配置代理。",
+      "permissions": ["CAP_SYS_ADMIN", "resctrl/MBA or vendor memory control"],
+      "expected_on_metax_volcano": {"status": "skip", "reason": "sysfs/cgroup 只读且没有已委派的 RDT/MBA 控制。"},
+      "root_cause_fidelity": {"level": "medium", "note": "资源控制或 NUMA 迁移不是物理内存控制器故障。"},
+      "main_impact_metrics": ["host_memory_bandwidth_gbps", "host_memory_latency_ns", "data_time_ms", "host_to_device_time_ms", "step_time_ms"]
+    },
+    {
+      "id": "P3-HW-C",
+      "coordinate": {"position": "P3-host", "source": "HW"},
+      "name": "Correctable ECC 或内存控制器异常",
+      "resources": {"nodes": 1, "gpus_per_node": 2},
+      "implementation": "仅使用厂商或内核正式提供的安全 error injection，并以 EDAC/MCE/维修闭环为 ground truth；禁止用内存压力冒充。",
+      "permissions": ["vendor fault-injection support", "kernel and hardware administration"],
+      "expected_on_metax_volcano": {"status": "skip", "reason": "当前没有正式、安全、可恢复的 ECC/内存控制器故障注入权限和接口。"},
+      "root_cause_fidelity": {"level": "high-only-with-vendor-fi", "note": "没有厂商 FI 或自然故障闭环时不能执行此 HW Case。"},
+      "main_impact_metrics": ["edac_corrected_errors", "mce_events", "host_memory_latency_ns", "data_time_ms", "step_time_ms"]
+    },
+    {
+      "id": "P3-SW-A",
+      "coordinate": {"position": "P3-host", "source": "SW"},
+      "name": "Python 对象或张量泄漏导致 GC 骤停",
+      "resources": {"nodes": 1, "gpus_per_node": 2},
+      "implementation": "训练 hook 在指定 step 后以受控速率保留 Python 对象；CPU 与未 detach tensor 两个子模式分开，记录 GC callback，并设置 RSS/显存上限和释放路径。",
+      "permissions": ["ordinary workload user"],
+      "expected_on_metax_volcano": {"status": "runnable", "reason": "纯进程内注入；首轮优先 CPU 对象版本以避免设备 OOM。"},
+      "root_cause_fidelity": {"level": "high", "note": "直接制造训练软件的引用生命周期缺陷。"},
+      "main_impact_metrics": ["process_rss_bytes", "gc_pause_ms", "object_count", "step_time_p99_ms", "gpu_idle_fraction", "oom_events"]
+    },
+    {
+      "id": "P3-SW-B",
+      "coordinate": {"position": "P3-host", "source": "SW"},
+      "name": "dataloader worker 缓存泄漏",
+      "resources": {"nodes": 1, "gpus_per_node": 2},
+      "implementation": "指定 persistent dataloader worker 在目标 epoch 后缓存已解码样本且不释放；记录 worker PID、RSS、队列深度并设置自动停止阈值。",
+      "permissions": ["ordinary workload user"],
+      "expected_on_metax_volcano": {"status": "runnable", "reason": "用户态 worker 注入可控；需固定 worker 生命周期以保证重复性。"},
+      "root_cause_fidelity": {"level": "high", "note": "直接模拟数据加载软件的缓存生命周期 bug。"},
+      "main_impact_metrics": ["worker_rss_bytes", "dataloader_queue_depth", "data_time_ms", "gpu_idle_fraction", "step_time_ms", "worker_restart_count"]
+    },
+    {
+      "id": "P3-SW-C",
+      "coordinate": {"position": "P3-host", "source": "SW"},
+      "name": "训练内后台线程周期性 GIL 或日志阻塞",
+      "resources": {"nodes": 1, "gpus_per_node": 2},
+      "implementation": "训练 callback 按计数阈值执行受控 JSON/pickle 序列化、显式锁竞争或本地日志 flush；CPU/GIL 与 IO 子模式分开。",
+      "permissions": ["ordinary workload user"],
+      "expected_on_metax_volcano": {"status": "runnable", "reason": "纯 Python/本地 IO 注入，不依赖特权。"},
+      "root_cause_fidelity": {"level": "high", "note": "注入逻辑属于训练软件栈；若改成独立进程则应归 EXT。"},
+      "main_impact_metrics": ["gil_hold_or_lock_wait_ms", "log_flush_ms", "step_time_p99_ms", "gpu_idle_fraction", "samples_per_second"]
+    },
+    {
+      "id": "P3-EXT-A",
+      "coordinate": {"position": "P3-host", "source": "EXT"},
+      "name": "同机 CPU 核心抢占",
+      "resources": {"nodes": 1, "gpus_per_node": 2},
+      "implementation": "在 Volcano 分配的 CPU 集合内启动独立 busy-loop，并绑定到 dataloader/progress 线程使用的核心；以不同核心作为 sham 对照。",
+      "permissions": ["ordinary workload user within allocated cpuset"],
+      "expected_on_metax_volcano": {"status": "runnable", "reason": "无需 SYS_NICE；可用当前进程允许的 affinity 范围，不能越过 Pod CPU 配额。"},
+      "root_cause_fidelity": {"level": "high", "note": "独立进程真实争用训练的 Host CPU。"},
+      "main_impact_metrics": ["cpu_utilization", "involuntary_context_switches", "data_time_ms", "gpu_idle_fraction", "step_time_ms"]
+    },
+    {
+      "id": "P3-EXT-B",
+      "coordinate": {"position": "P3-host", "source": "EXT"},
+      "name": "同机内存压力",
+      "resources": {"nodes": 1, "gpus_per_node": 2},
+      "implementation": "sidecar 分级 mmap、触碰、持有和释放内存，依据可见内存余量设置硬上限和紧急退出；采集 RSS、page fault、PSI 或等价指标。",
+      "permissions": ["ordinary workload user"],
+      "expected_on_metax_volcano": {"status": "runnable", "reason": "用户态内存压力可做，但 MetaX worker 无 swap 且 cgroup 只读，因此只能标为 reclaim/容量压力，不能声称 swap Case。"},
+      "root_cause_fidelity": {"level": "high-for-memory-pressure", "note": "对外部内存压力是高保真；对 swap 场景不适用。"},
+      "main_impact_metrics": ["sidecar_rss_bytes", "available_memory_bytes", "memory_psi", "major_page_faults", "data_time_ms", "step_time_ms", "oom_events"]
+    },
+    {
+      "id": "P3-EXT-C",
+      "coordinate": {"position": "P3-host", "source": "EXT"},
+      "name": "同机磁盘 IO 争用",
+      "resources": {"nodes": 1, "gpus_per_node": 2},
+      "implementation": "在作业可写 scratch 上预分配文件，sidecar 以有上限的 direct IO 或显式落盘制造压力；训练 dataloader 使用同一 block device，并设置独立设备 sham 对照。",
+      "permissions": ["ordinary workload user", "writable job scratch"],
+      "expected_on_metax_volcano": {"status": "conditional", "reason": "需先确认 Pod 有安全的本地 scratch、direct IO 支持且能证明与训练数据共享 block device；禁止对共享 PFS 做无界压力。"},
+      "root_cause_fidelity": {"level": "high-if-shared-device-confirms", "note": "只有训练与 sidecar 实际争用同一设备时才是高保真。"},
+      "main_impact_metrics": ["disk_read_write_mbps", "disk_queue_depth", "io_wait_fraction", "data_time_ms", "step_time_ms", "gpu_idle_fraction"]
+    }
+  ]
+}

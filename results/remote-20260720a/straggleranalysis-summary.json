@@ -1,0 +1,122 @@
+{
+  "schema_version": 1,
+  "rule": "fault S > 1.03 and paired healthy-control S <= 1.03",
+  "detected": 4,
+  "total": 7,
+  "object_correct": 0,
+  "root_correct": 0,
+  "records": [
+    {
+      "case": "P1-SW-C",
+      "ground_truth": {
+        "target": "rank 1",
+        "expected_root": "redundant GPU kernels"
+      },
+      "control_S": 1.0081434796738413,
+      "fault_S": 1.0051872351477238,
+      "threshold": 1.03,
+      "detected": false,
+      "reported_rank": null,
+      "reported_optype": null,
+      "object_correct": false,
+      "root_correct": false,
+      "adapter_limit": "DDP communication and wait are folded into backward_ms"
+    },
+    {
+      "case": "P1-EXT-A",
+      "ground_truth": {
+        "target": "device/rank 1",
+        "expected_root": "external GPU compute contention"
+      },
+      "control_S": 1.0028118837343625,
+      "fault_S": 1.2713610283169978,
+      "threshold": 1.03,
+      "detected": true,
+      "reported_rank": 0,
+      "reported_optype": "backward-compute",
+      "object_correct": false,
+      "root_correct": false,
+      "adapter_limit": "DDP communication and wait are folded into backward_ms"
+    },
+    {
+      "case": "P1-EXT-B",
+      "ground_truth": {
+        "target": "device/rank 1",
+        "expected_root": "external HBM contention"
+      },
+      "control_S": 1.003218028442817,
+      "fault_S": 1.231305055055826,
+      "threshold": 1.03,
+      "detected": true,
+      "reported_rank": 0,
+      "reported_optype": "backward-compute",
+      "object_correct": false,
+      "root_correct": false,
+      "adapter_limit": "DDP communication and wait are folded into backward_ms"
+    },
+    {
+      "case": "P2-SW-B",
+      "ground_truth": {
+        "target": "both ranks/DDP communicator",
+        "expected_root": "32 serialized AllReduce calls"
+      },
+      "control_S": 1.0042431661463496,
+      "fault_S": 1.003114702614564,
+      "threshold": 1.03,
+      "detected": false,
+      "reported_rank": null,
+      "reported_optype": null,
+      "object_correct": false,
+      "root_correct": false,
+      "adapter_limit": "DDP communication and wait are folded into backward_ms"
+    },
+    {
+      "case": "P2-SW-C",
+      "ground_truth": {
+        "target": "rank 1",
+        "expected_root": "pre-AllReduce software delay"
+      },
+      "control_S": 1.00194145191814,
+      "fault_S": 1.0052825756795118,
+      "threshold": 1.03,
+      "detected": false,
+      "reported_rank": null,
+      "reported_optype": null,
+      "object_correct": false,
+      "root_correct": false,
+      "adapter_limit": "DDP communication and wait are folded into backward_ms"
+    },
+    {
+      "case": "P3-SW-A",
+      "ground_truth": {
+        "target": "rank 1",
+        "expected_root": "Python growth and forced GC"
+      },
+      "control_S": 1.0081016571730583,
+      "fault_S": 1.1623674498131231,
+      "threshold": 1.03,
+      "detected": true,
+      "reported_rank": 0,
+      "reported_optype": "backward-compute",
+      "object_correct": false,
+      "root_correct": false,
+      "adapter_limit": "DDP communication and wait are folded into backward_ms"
+    },
+    {
+      "case": "P3-SW-C",
+      "ground_truth": {
+        "target": "rank 1",
+        "expected_root": "synchronous JSON flush/fsync"
+      },
+      "control_S": 1.0038579251767572,
+      "fault_S": 1.0522555654810568,
+      "threshold": 1.03,
+      "detected": true,
+      "reported_rank": 0,
+      "reported_optype": "backward-compute",
+      "object_correct": false,
+      "root_correct": false,
+      "adapter_limit": "DDP communication and wait are folded into backward_ms"
+    }
+  ]
+}

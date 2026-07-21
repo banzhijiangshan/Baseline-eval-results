@@ -1,0 +1,40 @@
+[2026-07-20 21:11:21][INFO][wia.py:283] - Working on trial_name='P3-SW-C-FAULT', run_id=0
+[2026-07-20 21:11:21][INFO][wia.py:195] - Warning: simulation on original trace doesn't yield the same result. Potential inaccuracy here.
+Original=     step  step_time
+0       1   7.407974
+1       2   0.073474
+2       3   0.148731
+3       4   0.019334
+4       5   0.020340
+..    ...        ...
+185   186   0.021625
+186   187   0.024098
+187   188   0.022111
+188   189   0.020663
+189   190   0.020309
+
+[190 rows x 2 columns]
+vs
+Simulation=     step  step_time
+0       1   7.437745
+1       2   0.073474
+2       3   0.148731
+3       4   0.019334
+4       5   0.020340
+..    ...        ...
+185   186   0.021625
+186   187   0.024098
+187   188   0.022111
+188   189   0.020663
+189   190   0.020309
+
+[190 rows x 2 columns]
+Avg: step         95.500000
+step_time     0.079026
+dtype: float64 vs step         95.500000
+step_time     0.079182
+dtype: float64
+/tmp/baseline-eval-20260720a/StragglerAnalysis/analyzer/wia.py:236: FutureWarning: The default of observed=False is deprecated and will be changed to True in a future version of pandas. Pass observed=False to retain current behavior or observed=True to adopt the future default and silence this warning.
+  iters = op_group.groupby(op_group)
+[2026-07-20 21:11:21][INFO][wia.py:397] - Analysis success for trial='P3-SW-C-FAULT', run_id=0
+[2026-07-20 21:11:21][INFO][wia.py:467] - Result dumped to /tmp/baseline-eval-20260720a/StragglerAnalysis/eval-results/p3-sw-c/fault/output/P3-SW-C-FAULT.json

@@ -1,0 +1,62 @@
+{
+  "first_violation_step": 0,
+  "distinct_invariants_violated": 8,
+  "violations": [
+    {
+      "display_name": "Conv2d.forward() always calls Conv2d._conv_forward()",
+      "relation_type": "APIContainRelation",
+      "first_step": 1,
+      "last_step": 1,
+      "occurrences": 1
+    },
+    {
+      "display_name": "GradScaler.step() always calls TorchBindOpOverload.__call__()",
+      "relation_type": "APIContainRelation",
+      "first_step": 1,
+      "last_step": 1,
+      "occurrences": 1
+    },
+    {
+      "display_name": "Optimizer.add_param_group() always calls CustomOpDef.register_fake()",
+      "relation_type": "APIContainRelation",
+      "first_step": 0,
+      "last_step": 0,
+      "occurrences": 1
+    },
+    {
+      "display_name": "Optimizer.add_param_group() always calls CustomOpDef.register_kernel()",
+      "relation_type": "APIContainRelation",
+      "first_step": 0,
+      "last_step": 0,
+      "occurrences": 1
+    },
+    {
+      "display_name": "Optimizer.zero_grad() always calls TorchBindOpOverload.__call__()",
+      "relation_type": "APIContainRelation",
+      "first_step": 1,
+      "last_step": 1,
+      "occurrences": 1
+    },
+    {
+      "display_name": "Sequential.forward() always calls BatchNorm2d._check_input_dim()",
+      "relation_type": "APIContainRelation",
+      "first_step": 1,
+      "last_step": 1,
+      "occurrences": 1
+    },
+    {
+      "display_name": "Sequential.forward() always calls Conv2d._conv_forward()",
+      "relation_type": "APIContainRelation",
+      "first_step": 1,
+      "last_step": 1,
+      "occurrences": 1
+    },
+    {
+      "display_name": "Sequential.forward() always calls Conv2d.forward()",
+      "relation_type": "APIContainRelation",
+      "first_step": 1,
+      "last_step": 1,
+      "occurrences": 1
+    }
+  ]
+}

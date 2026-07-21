@@ -1,0 +1,5 @@
+[2026-07-20 21:11:21][INFO][wia.py:283] - Working on trial_name='P1-EXT-B-FAULT', run_id=0
+/tmp/baseline-eval-20260720a/StragglerAnalysis/analyzer/wia.py:236: FutureWarning: The default of observed=False is deprecated and will be changed to True in a future version of pandas. Pass observed=False to retain current behavior or observed=True to adopt the future default and silence this warning.
+  iters = op_group.groupby(op_group)
+[2026-07-20 21:11:21][INFO][wia.py:397] - Analysis success for trial='P1-EXT-B-FAULT', run_id=0
+[2026-07-20 21:11:21][INFO][wia.py:467] - Result dumped to /tmp/baseline-eval-20260720a/StragglerAnalysis/eval-results/p1-ext-b/fault/output/P1-EXT-B-FAULT.json

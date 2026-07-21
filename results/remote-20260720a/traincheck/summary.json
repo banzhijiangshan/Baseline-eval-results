@@ -1,0 +1,41 @@
+{
+  "campaign": "remote-20260720a",
+  "baseline": "TrainCheck",
+  "status": "BOUNDARY",
+  "scope": {
+    "case": "P1-SW-C",
+    "relations": [
+      "APIContainRelation",
+      "ConsistencyRelation"
+    ],
+    "invariants_retained": 240,
+    "full_default_inference": false
+  },
+  "injection_truth": {
+    "successful": true,
+    "fault_inject_median_step_wall_ms": 547.650278,
+    "healthy_inject_median_step_wall_ms": 523.654625,
+    "fault_vs_healthy_percent": 4.582343371835962,
+    "fault_inject_vs_fault_pre_percent": 4.8862801560398905
+  },
+  "checker": {
+    "fault": {
+      "failed": 8,
+      "passed": 232,
+      "not_triggered": 0
+    },
+    "healthy": {
+      "failed": 8,
+      "passed": 232,
+      "not_triggered": 0
+    },
+    "violation_summaries_identical": true,
+    "violation_summary_sha256": "76dc19fb410b7cad697045c28363842c283edfd8af2e8ecfbacc6a987e874d0b",
+    "fault_specific_violations": 0
+  },
+  "verdict": {
+    "performance_fault_detected": false,
+    "counted_in_throughput_coverage_denominator": false,
+    "reason": "The fault and an independent healthy target produced exactly the same eight early APIContainRelation violations; no alarm was specific to the injected slowdown window."
+  }
+}

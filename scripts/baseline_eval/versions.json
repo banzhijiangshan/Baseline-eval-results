@@ -1,0 +1,33 @@
+{
+  "campaign": "remote-20260720a",
+  "cluster": "PJlab-muxi",
+  "accelerator": "MetaX C550-PL",
+  "python": "3.12.11",
+  "torch": "2.6.0+metax3.3.0.2",
+  "baselines": {
+    "StragglerAnalysis": {
+      "source": "https://github.com/ByteDance-Seed/StragglerAnalysis",
+      "commit": "8efcd7f37f158af26ac64d0b6fbf1f22d28a6e83"
+    },
+    "SuperBench": {
+      "source": "https://github.com/microsoft/superbenchmark",
+      "tag": "v0.12.0",
+      "commit": "fdb800dce2ddbfc616e0418c34e2424fbfb96041",
+      "reported_python_version": "0.11.0"
+    },
+    "TrainCheck": {
+      "source": "https://github.com/OrderLab/TrainCheck",
+      "commit": "e478ec66074776d4593b9633ca4d1dc24409a40b",
+      "package_version": "0.1.2"
+    },
+    "Greyhound": {
+      "image": "tianyuanwu/greyhound:ae",
+      "digest": "sha256:658b93c519f9d46ddf20996820d291489acd7ced08b5da951508e3f00f849cf6",
+      "image_size_bytes": 12379694460
+    },
+    "XPUTimer": {
+      "source": "https://github.com/intelligent-machine-learning/dlrover/tree/master/xpu_timer",
+      "dlrover_commit": "125fcb7a551973b9b53e0dafe52d3d73f3a92bdd"
+    }
+  }
+}

@@ -1,0 +1,36 @@
+Warning: Permanently added 'muxi-test-1-worker-82.muxi-test-1' (ED25519) to the list of known hosts.
+host=muxi-test-1-worker-82
+python=Python 3.12.11
+accelerator_processes
+mx-smi  version: 2.2.9
+
+=================== MetaX System Management Interface Log ===================
+Timestamp                                         : Mon Jul 20 21:28:25 2026
+
+Attached GPUs                                     : 8
+
++---------------------------------------------------------------------------------+
+| Process:                                                                        |
+|  GPU                    PID         Process Name                 GPU Memory     |
+|                                                                  Usage(MiB)     |
+|=================================================================================|
+|  no process found                                                               |
++---------------------------------------------------------------------------------+
+
+End of Log
+docker=missing
+podman=missing
+redis-server=missing
+bazel=missing
+bazelisk=missing
+nvcc=missing
+nvidia-smi=missing
+cuda_headers
+/opt/maca-3.3.0/tools/cu-bridge/include/cuda_runtime_api.h
+/opt/maca-3.3.0/tools/cu-bridge/include/nccl.h
+metax_headers
+/opt/maca-3.3.0/include/mccl.h
+collective_libraries
+	libmccl.so (libc6,x86-64) => /opt/maca/lib/libmccl.so
+devices
+/dev/mxcd

@@ -1,0 +1,38 @@
+[2026-07-20 21:11:21][INFO][wia.py:283] - Working on trial_name='P3-SW-A-CONTROL', run_id=0
+[2026-07-20 21:11:21][INFO][wia.py:195] - Warning: simulation on original trace doesn't yield the same result. Potential inaccuracy here.
+Original=     step  step_time
+0       1   7.531263
+1       2   0.033539
+2       3   0.151241
+3       4   0.021431
+4       5   0.021291
+..    ...        ...
+185   186   0.027365
+186   187   0.026426
+187   188   0.025398
+188   189   0.025960
+189   190   0.026702
+
+[190 rows x 2 columns]
+vs
+Simulation=     step  step_time
+0       1   7.548594
+1       2   0.033539
+2       3   0.151241
+3       4   0.021431
+4       5   0.021291
+..    ...        ...
+185   186   0.027365
+186   187   0.026426
+187   188   0.025398
+188   189   0.025960
+189   190   0.026702
+
+[190 rows x 2 columns]
+Avg: step         95.500000
+step_time     0.074803
+dtype: float64 vs step         95.500000
+step_time     0.074894
+dtype: float64
+[2026-07-20 21:11:21][INFO][wia.py:397] - Analysis success for trial='P3-SW-A-CONTROL', run_id=0
+[2026-07-20 21:11:21][INFO][wia.py:467] - Result dumped to /tmp/baseline-eval-20260720a/StragglerAnalysis/eval-results/p3-sw-a/control/output/P3-SW-A-CONTROL.json

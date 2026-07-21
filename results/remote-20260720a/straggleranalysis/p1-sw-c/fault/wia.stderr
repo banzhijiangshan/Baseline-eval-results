@@ -1,0 +1,3 @@
+[2026-07-20 21:11:21][INFO][wia.py:283] - Working on trial_name='P1-SW-C-FAULT', run_id=0
+[2026-07-20 21:11:21][INFO][wia.py:397] - Analysis success for trial='P1-SW-C-FAULT', run_id=0
+[2026-07-20 21:11:21][INFO][wia.py:467] - Result dumped to /tmp/baseline-eval-20260720a/StragglerAnalysis/eval-results/p1-sw-c/fault/output/P1-SW-C-FAULT.json
